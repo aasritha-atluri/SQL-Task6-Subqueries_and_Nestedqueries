@@ -14,23 +14,21 @@ SELECT
 FROM Book b;
 
 -- Subquery in WHERE
--- Find members who borrowed more books than the average
-
+-- Find members who borrowed the most books
 SELECT m.name
 FROM Member m
 WHERE (
   SELECT COUNT(*)
   FROM TransactionRecord t
   WHERE t.member_id = m.member_id
-) > (
-  SELECT AVG(book_count)
+) = (
+  SELECT MAX(member_loans)
   FROM (
-    SELECT COUNT(*) AS book_count
+    SELECT COUNT(*) AS member_loans
     FROM TransactionRecord
     GROUP BY member_id
-  ) AS avg_loans
+  ) AS sub
 );
-
 
 -- Subquery with IN
 -- Find authors who wrote books that are currently unavailable
@@ -56,10 +54,17 @@ WHERE EXISTS (
   WHERE t.member_id = m.member_id
   AND t.status = 'Overdue'
 );
+-- List members who borrowed at least one book
+SELECT m.name
+FROM Member m
+WHERE EXISTS (
+  SELECT 1
+  FROM TransactionRecord t
+  WHERE t.member_id = m.member_id
+);
 
 -- Subquery in FROM
 -- Find the most borrowed book using a derived table
-
 SELECT b.title, borrow_counts.total_loans
 FROM (
   SELECT book_id, COUNT(*) AS total_loans
